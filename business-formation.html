@@ -145,6 +145,7 @@ footer{background:#090D09;padding:2.5rem max(20px,env(safe-area-inset-right,0px)
 .cf-field textarea{resize:vertical;min-height:110px;line-height:1.6}
 .cf-submit{background:var(--red);color:#fff;font-family:var(--font-body);font-size:0.88rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;border:none;border-radius:4px;padding:0.9rem 2.5rem;cursor:pointer;transition:opacity 0.18s;margin-top:1.5rem;width:100%}
 .cf-submit:hover{opacity:0.85}
+.cf-optin{display:flex;gap:0.6rem;align-items:flex-start;font-size:0.84rem;color:rgba(237,240,245,0.82);line-height:1.5;margin:0.15rem 0 1rem;cursor:pointer;text-align:left}.cf-optin input{width:auto;height:auto;margin:0.22rem 0 0;flex:0 0 auto;accent-color:var(--red)}
 .cf-consent{font-size:0.78rem;color:var(--ink-3);line-height:1.55;margin-top:0.85rem;text-align:center}.cf-consent a{color:var(--red);text-decoration:underline}.cf-submit:disabled{opacity:0.55;cursor:not-allowed}
 .cf-msg{margin-top:1.25rem;padding:1rem 1.25rem;border-radius:4px;font-size:0.875rem;line-height:1.6;display:none}
 .cf-msg.success{background:rgba(74,222,128,0.12);border:1px solid rgba(74,222,128,0.3);color:#4ADE80}
@@ -586,6 +587,7 @@ footer{background:#090D09;padding:2.5rem max(20px,env(safe-area-inset-right,0px)
         </select>
       </div>
 
+      <label class="cf-optin" for="cf-followup"><input type="checkbox" id="cf-followup" name="followup_emails" value="yes"> <span>Also email me a few short follow-up notes about my request, including lower-cost options. Unsubscribe anytime.</span></label>
       <button type="submit" class="cf-submit" id="cf-submit">Submit Your Inquiry &mdash; Get a Free Quote</button>
       <p class="cf-consent">By submitting this form, you agree to our <a href="terms-of-service.html">Terms of Service</a> and acknowledge our <a href="privacy-policy.html">Privacy Policy</a>. Submitting an inquiry does not create an attorney-client relationship.</p>
 
@@ -619,6 +621,7 @@ document.getElementById('contact-form').addEventListener('submit', async functio
     const res = await fetch('https://api.web3forms.com/submit', {method:'POST', body: data});
     const json = await res.json();
     if (json.success) {
+      try{var tjiFu=document.getElementById('cf-followup');if(tjiFu&&tjiFu.checked){var tjiD=new FormData();tjiD.append('fields[email]',document.getElementById('cf-email').value.trim());tjiD.append('fields[name]',((document.getElementById('cf-name').value||'').trim().split(/\s+/)[0])||'');tjiD.append('fields[help_needed]',document.getElementById('cf-matter').value||'');tjiD.append('ml-submit','1');tjiD.append('anticsrf','true');fetch('https://assets.mailerlite.com/jsonp/2808255/forms/205497899572790369/subscribe',{method:'POST',body:tjiD}).catch(function(){});}}catch(tjiE){}
       success.style.display = 'block';
       this.reset();
       btn.textContent = 'Inquiry Sent';
