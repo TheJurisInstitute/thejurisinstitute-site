@@ -1,7 +1,23 @@
 import { tierFor, apiBase, accessToken, json } from '../../_lib/paypal.js';
 // Captures the PayPal order on the server, confirms it was paid in full for a known product,
 // and only then returns that product's download link.
-export async function onRequestPost({ request, env }) {
+// After a confirmed sale it also adds the buyer to MailerLite (kits: Kit Buyers group;
+// paid services: Hired Clients group) for the follow-up emails described at checkout.
+const ML_FORMS = { kit: '205508167557187545', service: '205508457157101506' };
+function addToMailerLite(kind, order, product) {
+  const p = order.payer || {};
+  const email = p.email_address;
+  if (!email) return Promise.resolve();
+  const fd = new FormData();
+  fd.append('fields[email]', email);
+  const first = (p.name || {}).given_name;
+  if (first) fd.append('fields[name]', first);
+  fd.append('fields[help_needed]', product);
+  fd.append('ml-submit', '1');
+  fd.append('anticsrf', 'true');
+  return fetch('https://assets.mailerlite.com/jsonp/2808255/forms/' + ML_FORMS[kind] + '/subscribe', { method: 'POST', body: fd }).catch(() => {});
+}
+export async function onRequestPost({ request, env, waitUntil }) {
   try {
     const { orderID } = await request.json();
     if (!orderID || !/^[A-Z0-9]{10,30}$/.test(orderID)) return json({ error: 'Invalid order' }, 400);
@@ -23,6 +39,9 @@ export async function onRequestPost({ request, env }) {
     if (order.status !== 'COMPLETED' || cap.status !== 'COMPLETED' || !t ||
         amount.currency_code !== 'USD' || amount.value !== t.price) {
       return json({ error: 'Payment not completed', status: cap.status || order.status || 'UNKNOWN' }, 402);
+    }
+    if (!t.testOnly && typeof waitUntil === 'function') {
+      waitUntil(addToMailerLite(t.service ? 'service' : 'kit', order, t.name));
     }
     if (t.service) {
       return json({ ok: true, product: t.name, service: t.service, url: t.urlVar ? (env[t.urlVar] || null) : null, order: order.id, email: (order.payer || {}).email_address || null });
